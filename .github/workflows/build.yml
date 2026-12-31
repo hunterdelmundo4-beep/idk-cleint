@@ -1,28 +1,25 @@
-name: Build NOXA CLIENT
-
+name: Build NOXA Client
 on:
-  push:
   workflow_dispatch:
-
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6.0'
-
-      - name: Build mod
-        run: gradle build
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: noxa-client-26.3
-          path: build/libs/*.jar
+          gradle-version: '9.9.2'
+      - name: Unzip the client
+        run: unzip -q HunterClient.zip
+      - name: Build the jar
+        run: cd hunter && gradle build --no-daemon
+      - name: Publish the jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" hunter/build/libs/hunterclient-1.0.0.jar --title "Hunter Client build ${{ github.run_number }}" --notes "Put the jar in your mods folder."
